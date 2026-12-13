@@ -50,12 +50,14 @@ jobs:
           set -a; . ./.env; set +a
           KC_URL=http://localhost:8080 KC_ADMIN=$KC_BOOTSTRAP_ADMIN_USERNAME KC_ADMIN_PASSWORD=$KC_BOOTSTRAP_ADMIN_PASSWORD \
           MAILPIT_URL=http://127.0.0.1:8025 MAILPIT_SMTP_HOST=mailpit python3 tests/test_integration.py
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
       - name: Sample SPA browser E2E
         run: |
-          pip install playwright==1.49.1 && python3 -m playwright install --with-deps chromium
+          pip install "playwright>=1.49,<2" && python -m playwright install --with-deps chromium
           set -a; . backend/.env; set +a
           KC_URL=http://localhost:8080 KC_ADMIN=$KC_BOOTSTRAP_ADMIN_USERNAME KC_ADMIN_PASSWORD=$KC_BOOTSTRAP_ADMIN_PASSWORD \
-          MAILPIT_URL=http://127.0.0.1:8025 MAILPIT_SMTP_HOST=mailpit python3 samples/web-spa/tests/sample_e2e.py
+          MAILPIT_URL=http://127.0.0.1:8025 MAILPIT_SMTP_HOST=mailpit python samples/web-spa/tests/sample_e2e.py
       - name: Keycloak logs on failure
         if: failure()
         run: docker compose -f backend/docker-compose.yml logs --tail 200 keycloak
@@ -67,24 +69,15 @@ jobs:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - name: Trivy filesystem scan (vulnerabilities, secrets, misconfig)
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          scan-type: fs
-          scanners: vuln,secret,misconfig
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          exit-code: "1"
-          trivyignores: .trivyignore
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src aquasec/trivy:latest fs --scanners vuln,secret,misconfig \
+            --severity HIGH,CRITICAL --ignore-unfixed --ignorefile .trivyignore --exit-code 1 .
       - name: Build backend image
         run: docker build -t authhub-keycloak:ci backend
       - name: Trivy image scan
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: authhub-keycloak:ci
-          severity: CRITICAL
-          ignore-unfixed: true
-          exit-code: "1"
-          trivyignores: .trivyignore
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image \
+            --severity CRITICAL --ignore-unfixed --exit-code 1 authhub-keycloak:ci
       - name: Gitleaks (secret history scan)
         run: |
           curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar xz gitleaks
