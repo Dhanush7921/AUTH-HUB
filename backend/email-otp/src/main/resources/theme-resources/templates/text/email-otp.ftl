@@ -1,0 +1,1 @@
+${msg("emailOtpBody", code, ttlMinutes)}

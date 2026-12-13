@@ -1,0 +1,8 @@
+:root { --bg:#000; --card:#0a0d12; --line:#1e2a38; --text:#e8f0fa; --muted:#8c9bb0; --blue:#2e8bff; --cyan:#00d1ff; }
+* { box-sizing: border-box; } body { margin:0; min-height:100vh; display:grid; place-items:center; background:radial-gradient(1200px 600px at 50% -10%, #0b2a52 0%, #000 60%); color:var(--text); font:16px/1.5 system-ui, sans-serif; }
+.card { width:min(560px, 92vw); background:var(--card); border:1px solid var(--line); border-radius:20px; padding:32px; }
+h1 { margin:0 0 8px; font-size:26px; } p { color:var(--muted); }
+button { background:linear-gradient(90deg, var(--blue), var(--cyan)); color:#000; border:0; border-radius:12px; padding:12px 20px; font-weight:600; cursor:pointer; }
+button.secondary { background:transparent; color:var(--text); border:1px solid var(--line); }
+pre { background:#000; border:1px solid var(--line); border-radius:12px; padding:12px; overflow:auto; font-size:13px; color:var(--cyan); }
+.error { color:#ff5a6e; }

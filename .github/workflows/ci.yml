@@ -1,0 +1,89 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+concurrency: { group: ci-${{ github.ref }}, cancel-in-progress: true }
+
+jobs:
+  android:
+    name: Android (unit + UI tests, lint, release build)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: android } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Unit, data-layer and Compose UI tests (Robolectric)
+        run: ./gradlew --no-daemon :app:testDebugUnitTest
+      - name: Lint (release)
+        run: ./gradlew --no-daemon :app:lintRelease
+      - name: Unsigned release build (R8)
+        run: ./gradlew --no-daemon :app:assembleRelease
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: android-reports, path: "android/app/build/reports/**", retention-days: 7 }
+
+  backend:
+    name: Identity backend (build, integration + browser E2E)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21", cache: maven }
+      - name: Email OTP extension unit tests
+        run: mvn -B -q -f backend/email-otp/pom.xml verify
+      - name: Start stack (Keycloak + Postgres + Mailpit)
+        working-directory: backend
+        run: |
+          cp .env.example .env
+          sed -i "s/change-me-long-random/$(openssl rand -hex 16)/g" .env
+          docker compose --profile dev up -d --build
+          for i in $(seq 1 60); do curl -fs http://127.0.0.1:9000/health/ready && break; sleep 5; done
+          curl -fs http://127.0.0.1:9000/health/ready
+      - name: Integration tests
+        working-directory: backend
+        run: |
+          set -a; . ./.env; set +a
+          KC_URL=http://localhost:8080 KC_ADMIN=$KC_BOOTSTRAP_ADMIN_USERNAME KC_ADMIN_PASSWORD=$KC_BOOTSTRAP_ADMIN_PASSWORD \
+          MAILPIT_URL=http://127.0.0.1:8025 MAILPIT_SMTP_HOST=mailpit python3 tests/test_integration.py
+      - name: Sample SPA browser E2E
+        run: |
+          pip install playwright==1.49.1 && python3 -m playwright install --with-deps chromium
+          set -a; . backend/.env; set +a
+          KC_URL=http://localhost:8080 KC_ADMIN=$KC_BOOTSTRAP_ADMIN_USERNAME KC_ADMIN_PASSWORD=$KC_BOOTSTRAP_ADMIN_PASSWORD \
+          MAILPIT_URL=http://127.0.0.1:8025 MAILPIT_SMTP_HOST=mailpit python3 samples/web-spa/tests/sample_e2e.py
+      - name: Keycloak logs on failure
+        if: failure()
+        run: docker compose -f backend/docker-compose.yml logs --tail 200 keycloak
+
+  security:
+    name: Security scans (dependencies, secrets, IaC, image)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Trivy filesystem scan (vulnerabilities, secrets, misconfig)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scanners: vuln,secret,misconfig
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          trivyignores: .trivyignore
+      - name: Build backend image
+        run: docker build -t authhub-keycloak:ci backend
+      - name: Trivy image scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: authhub-keycloak:ci
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          trivyignores: .trivyignore
+      - name: Gitleaks (secret history scan)
+        run: |
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar xz gitleaks
+          ./gitleaks detect --source . --redact --verbose --exit-code 1

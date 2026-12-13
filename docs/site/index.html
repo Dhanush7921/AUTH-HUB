@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AUTH HUB — Documentation</title>
+<meta name="description" content="AUTH HUB: offline authenticator for Android and a central OpenID Connect identity provider for all your projects.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<style>
+  :root{--bg:#000;--card:#0a0d12;--card2:#121821;--line:#1e2a38;--text:#e8f0fa;--muted:#8c9bb0;--blue:#2e8bff;--cyan:#00d1ff;--ok:#2ee6a6;--warn:#ff5a6e;
+        --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+  a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  header.top{position:sticky;top:0;z-index:10;background:rgba(0,0,0,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  header.top .wrap{display:flex;align-items:center;gap:28px;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.04em;color:var(--text)}
+  .logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:grid;place-items:center}
+  nav.links{display:flex;gap:22px;margin-left:auto;font-size:14px}nav.links a{color:var(--muted)}nav.links a:hover{color:var(--text);text-decoration:none}
+  .hero{position:relative;overflow:hidden;padding:110px 0 90px;border-bottom:1px solid var(--line)}
+  .hero:before{content:"";position:absolute;inset:-40% -10% auto;height:520px;background:radial-gradient(closest-side,rgba(46,139,255,.35),transparent 70%);filter:blur(10px);animation:pulse 8s ease-in-out infinite}
+  .grid-bg{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse at 50% 0,#000 20%,transparent 70%);opacity:.5}
+  @keyframes pulse{50%{transform:scale(1.08);opacity:.75}}
+  .hero .wrap{position:relative;display:grid;grid-template-columns:1.2fr .8fr;gap:56px;align-items:center}
+  .eyebrow{font:600 12px/1 var(--mono);letter-spacing:.18em;color:var(--cyan);text-transform:uppercase}
+  h1{font-size:clamp(38px,5.4vw,64px);line-height:1.05;margin:18px 0;letter-spacing:-.02em}
+  h1 em{font-style:normal;background:linear-gradient(90deg,var(--blue),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{color:var(--muted);font-size:18px;max-width:560px}
+  .cta{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;font-weight:600;font-size:15px}
+  .btn.primary{background:linear-gradient(90deg,var(--blue),var(--cyan));color:#000}.btn.ghost{border:1px solid var(--line);color:var(--text)}
+  .btn:hover{text-decoration:none;filter:brightness(1.1)}
+  .phone{justify-self:center;width:290px;border-radius:38px;padding:14px;background:linear-gradient(160deg,#1b2433,#05070a);border:1px solid var(--line);box-shadow:0 40px 120px -30px rgba(46,139,255,.55)}
+  .screen{border-radius:28px;background:#000;padding:18px 14px;min-height:470px}
+  .screen .bar{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;margin-bottom:14px}
+  .acct{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:12px 12px 12px 14px;margin-bottom:10px}
+  .acct b{display:block;font-size:13px}.acct small{color:var(--muted);font-size:11px}
+  .code{font:600 22px/1.2 var(--mono);letter-spacing:2px;margin-top:4px}
+  .ring{width:38px;height:38px}.ring circle{fill:none;stroke-width:4}.ring .bg{stroke:var(--line)}.ring .fg{stroke:url(#g);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
+  .ring text{fill:var(--cyan);font:600 11px var(--sans)}
+  section{padding:84px 0;border-bottom:1px solid var(--line)}
+  h2{font-size:32px;margin:0 0 10px;letter-spacing:-.01em}.sub{color:var(--muted);margin:0 0 36px;max-width:680px}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:22px;transition:transform .25s,border-color .25s}
+  .card:hover{transform:translateY(-3px);border-color:#2a3b52}
+  .card h3{margin:12px 0 6px;font-size:17px}.card p{margin:0;color:var(--muted);font-size:14.5px}
+  .ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(46,139,255,.12);color:var(--cyan)}
+  pre{background:#05070a;border:1px solid var(--line);border-radius:14px;padding:18px;overflow:auto;font:13.5px/1.6 var(--mono);color:#cfe3ff}
+  code{font-family:var(--mono);font-size:.92em;color:var(--cyan)}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.08em}
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}.two>*{min-width:0}
+  .table-wrap{overflow-x:auto;border-radius:12px}
+  td code{word-break:break-all}
+  .steps{counter-reset:s;list-style:none;padding:0;margin:0}.steps li{counter-increment:s;position:relative;padding:0 0 18px 46px}
+  .steps li:before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 13px var(--mono);background:var(--card2);border:1px solid var(--line);color:var(--cyan)}
+  .pill{display:inline-block;font:600 11px var(--mono);padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .pill.ok{color:var(--ok);border-color:rgba(46,230,166,.35)}.pill.warn{color:var(--warn);border-color:rgba(255,90,110,.35)}
+  footer{padding:40px 0;color:var(--muted);font-size:14px}
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}.reveal.in{opacity:1;transform:none}
+  @media (max-width:900px){.hero .wrap,.two{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:1fr 1fr}.phone{display:none}nav.links{display:none}}
+  @media (max-width:560px){.cards{grid-template-columns:1fr}section{padding:64px 0}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#2e8bff"/><stop offset="1" stop-color="#00d1ff"/></linearGradient></defs></svg>
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="#"><span class="logo"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg></span>AUTH HUB</a>
+  <nav class="links" aria-label="Sections"><a href="#features">Features</a><a href="#architecture">Architecture</a><a href="#integrate">Integrate</a><a href="#api">API</a><a href="#security">Security</a><a href="#recovery">Recovery</a></nav>
+</div></header>
+
+<main>
+<div class="hero"><div class="grid-bg"></div><div class="wrap">
+  <div>
+    <div class="eyebrow">Authenticator · Identity provider · v1.0.0</div>
+    <h1>One hub for every <em>sign-in</em> you own.</h1>
+    <p class="lead">AUTH HUB is an offline TOTP authenticator for Android and a standards-based identity provider for all your projects. It covers passkeys, recovery codes, email OTP, session control and an admin console, all on OAuth&nbsp;2.0 and OpenID&nbsp;Connect.</p>
+    <div class="cta"><a class="btn primary" href="#integrate">Integrate an app →</a><a class="btn ghost" href="#api">API reference</a></div>
+  </div>
+  <div class="phone" aria-label="App preview showing live authenticator codes" role="img"><div class="screen">
+    <div class="bar"><span class="logo" style="width:22px;height:22px;border-radius:7px"></span>AUTH HUB</div>
+    <div class="acct"><div><b>GitHub</b><small>octo@example.com</small><div class="code" data-seed="1">482 916</div></div><svg class="ring" viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="17"/><circle class="fg" cx="20" cy="20" r="17" stroke-dasharray="106.8" stroke-dashoffset="0"/><text x="20" y="24" text-anchor="middle">30</text></svg></div>
+    <div class="acct"><div><b>Cloud Console</b><small>admin@tierra.in</small><div class="code" data-seed="2">067 310</div></div><svg class="ring" viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="17"/><circle class="fg" cx="20" cy="20" r="17" stroke-dasharray="106.8" stroke-dashoffset="0"/><text x="20" y="24" text-anchor="middle">30</text></svg></div>
+    <div class="acct"><div><b>AUTH HUB</b><small>deva</small><div class="code" data-seed="3">905 228</div></div><svg class="ring" viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="17"/><circle class="fg" cx="20" cy="20" r="17" stroke-dasharray="106.8" stroke-dashoffset="0"/><text x="20" y="24" text-anchor="middle">30</text></svg></div>
+    <p style="color:#8c9bb0;font-size:11px;text-align:center;margin-top:18px">Preview only: illustrative numbers, not real codes</p>
+  </div></div>
+</div></div>
+
+<section id="features"><div class="wrap reveal">
+  <h2>Everything a security-first sign-in needs</h2>
+  <p class="sub">Built from maintained, standards-compliant components. No home-made cryptography.</p>
+  <div class="cards">
+    <div class="card"><div class="ico">⏱</div><h3>Offline TOTP</h3><p>RFC 6238 codes every 30 s with animated countdown rings. SHA-1/256/512, 6–8 digits. Works in airplane mode.</p></div>
+    <div class="card"><div class="ico">▣</div><h3>QR &amp; manual setup</h3><p>On-device ML Kit scanning of <code>otpauth://</code> links, or type a setup key with full validation.</p></div>
+    <div class="card"><div class="ico">🔐</div><h3>Hardware-backed vault</h3><p>AES-256-GCM with a non-exportable Android Keystore key (StrongBox when available).</p></div>
+    <div class="card"><div class="ico">◉</div><h3>PIN &amp; biometrics</h3><p>PBKDF2-hashed PIN with escalating lockout, and Class-3 biometrics bound to a Keystore key.</p></div>
+    <div class="card"><div class="ico">⇪</div><h3>Encrypted backup</h3><p>Portable backups sealed with your password (PBKDF2 600k + AES-GCM). Restore merges and de-duplicates.</p></div>
+    <div class="card"><div class="ico">⌘</div><h3>Passkeys</h3><p>WebAuthn/FIDO2 passkeys for the hub account, enrolled from the app in one tap.</p></div>
+    <div class="card"><div class="ico">✉</div><h3>Email OTP &amp; recovery codes</h3><p>Hashed, expiring, rate-limited email codes, plus one-time recovery codes for lost devices.</p></div>
+    <div class="card"><div class="ico">⌁</div><h3>Sessions &amp; alerts</h3><p>See every signed-in device, revoke any session remotely, and get notified of new sign-ins.</p></div>
+    <div class="card"><div class="ico">⚙</div><h3>Admin console</h3><p>Register apps, manage users and roles, and audit security events with RBAC-scoped admins.</p></div>
+  </div>
+</div></section>
+
+<section id="architecture"><div class="wrap reveal two">
+  <div>
+    <h2>Architecture</h2>
+    <p class="sub">An Android client and a Keycloak-based identity provider on PostgreSQL. Every project is an isolated OIDC client.</p>
+    <ol class="steps">
+      <li><b>Android app</b>: Compose UI, TOTP engine, Keystore vault, AppAuth (PKCE) for the hub account.</li>
+      <li><b>Identity provider</b>: Keycloak 26.8.2, hardened <code>authhub</code> realm, email-OTP extension.</li>
+      <li><b>Database</b>: PostgreSQL 17 with persistent storage and backups.</li>
+      <li><b>Your apps</b>: one OIDC client each, with exact redirect URIs and only the roles they need.</li>
+    </ol>
+  </div>
+<pre aria-label="Architecture diagram">  Android app ──HTTPS + PKCE──▶ Keycloak (authhub realm)
+   │ TOTP (offline)               │ OIDC · WebAuthn · TOTP
+   │ Keystore vault               │ recovery · email OTP
+   │ sessions / alerts ◀──────────┤ account API · events
+                                  ▼
+                            PostgreSQL 17
+                                  ▲
+  Web · mobile · APIs ──OIDC──────┘</pre>
+</div></section>
+
+<section id="integrate"><div class="wrap reveal">
+  <h2>Integrate an app in four steps</h2>
+  <p class="sub">Any certified OpenID Connect library works. These are the settings that keep clients isolated.</p>
+  <div class="two">
+    <ol class="steps">
+      <li>Admin console → <b>Clients → Create</b>: OpenID Connect, a unique client ID.</li>
+      <li>Public client for SPA/mobile (confidential for servers). <b>Standard flow only</b>; implicit and password grants off.</li>
+      <li><b>PKCE = S256</b>, exact <b>redirect URIs</b> (no wildcards), exact web origins.</li>
+      <li>Turn off <b>Full scope allowed</b> and map only the roles your app needs.</li>
+    </ol>
+<pre><span style="color:#8c9bb0">// Browser (see samples/web-spa/authhub.js)</span>
+import { login, handleCallback } from "./authhub.js";
+
+const cfg = {
+  issuer: "https://HOST/realms/authhub",
+  clientId: "my-app",
+  redirectUri: location.origin + "/callback.html",
+  scope: "openid profile email",
+};
+loginButton.onclick = () => login(cfg);       <span style="color:#8c9bb0">// PKCE S256 + state + nonce</span>
+<span style="color:#8c9bb0">// callback.html</span>
+const { tokens, claims } = await handleCallback(cfg);</pre>
+  </div>
+</div></section>
+
+<section id="api"><div class="wrap reveal">
+  <h2>API reference</h2>
+  <p class="sub">Issuer <code>https://HOST/realms/authhub</code>. Discover endpoints from <code>/.well-known/openid-configuration</code>.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td>GET</td><td><code>/.well-known/openid-configuration</code></td><td>Discovery document</td></tr>
+      <tr><td>GET</td><td><code>/protocol/openid-connect/auth</code></td><td>Authorization (code + PKCE). Add <code>kc_action</code> to start passkey/TOTP/recovery enrolment</td></tr>
+      <tr><td>POST</td><td><code>/protocol/openid-connect/token</code></td><td>Code exchange and refresh (rotating refresh tokens)</td></tr>
+      <tr><td>GET</td><td><code>/protocol/openid-connect/userinfo</code></td><td>User claims</td></tr>
+      <tr><td>GET</td><td><code>/protocol/openid-connect/certs</code></td><td>JWKS for verifying tokens</td></tr>
+      <tr><td>POST</td><td><code>/protocol/openid-connect/revoke</code></td><td>Revoke a refresh or access token</td></tr>
+      <tr><td>GET</td><td><code>/account/sessions/devices</code></td><td>The user's devices and sessions</td></tr>
+      <tr><td>DELETE</td><td><code>/account/sessions/{id}</code></td><td>Revoke one session</td></tr>
+      <tr><td>DELETE</td><td><code>/account/sessions?current=false</code></td><td>Sign out all other sessions</td></tr>
+      <tr><td>*</td><td><code>/admin/realms/authhub/…</code></td><td>Admin REST API (users, clients, roles, events), with RBAC</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section id="security"><div class="wrap reveal two">
+  <div>
+    <h2>Security model</h2>
+    <p class="sub">Each control is backed by an automated test in the repository.</p>
+    <p><span class="pill ok">PKCE S256 enforced</span> <span class="pill ok">Exact redirect allowlist</span> <span class="pill ok">Refresh rotation + reuse detection</span> <span class="pill ok">Code replay revocation</span> <span class="pill ok">Brute-force lockout</span> <span class="pill ok">TOTP replay blocked</span> <span class="pill ok">Audit events</span> <span class="pill ok">FLAG_SECURE</span> <span class="pill ok">No cloud backup of seeds</span></p>
+  </div>
+  <div>
+    <h3>Known limitations</h3>
+    <p><span class="pill warn">No SMS OTP</span> needs a paid SMS provider.<br><span class="pill warn">Alerts, not push approval</span> approve-before-login needs FCM + CIBA.<br><span class="pill warn">Polling ≤ 15 min</span> WorkManager minimum interval.</p>
+  </div>
+</div></section>
+
+<section id="recovery"><div class="wrap reveal">
+  <h2>Recovery</h2>
+  <p class="sub">Plan for a lost phone before it happens.</p>
+  <div class="cards">
+    <div class="card"><h3>New phone</h3><p>Export an encrypted backup (Settings → Backup), install AUTH HUB on the new device, then import it with your password.</p></div>
+    <div class="card"><h3>Lost second factor</h3><p>Use a recovery code via "Try another way", or email OTP, then enrol a new factor.</p></div>
+    <div class="card"><h3>Forgotten PIN</h3><p>There is no PIN reset, by design. Clear app storage and restore from your encrypted backup.</p></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">AUTH HUB 1.0.0 · Kalla Dhanush · Built on Keycloak, AppAuth and Jetpack Compose</div></footer>
+
+<script>
+  // Decorative preview only: animate the rings and shuffle illustrative digits each 30 s window.
+  const rings=[...document.querySelectorAll('.ring')], codes=[...document.querySelectorAll('.code')];
+  function rnd(seed,w){let x=Math.sin(seed*9301+w*49297)*233280;return String(Math.floor((x-Math.floor(x))*1e6)).padStart(6,'0')}
+  function tick(){const now=Date.now()/1000, left=30-(now%30), w=Math.floor(now/30);
+    rings.forEach(r=>{r.querySelector('.fg').style.strokeDashoffset=106.8*(1-left/30);const t=r.querySelector('text');t.textContent=Math.ceil(left);t.style.fill=left<=5?'#ff5a6e':'#00d1ff'});
+    codes.forEach(c=>{const s=rnd(+c.dataset.seed,w);c.textContent=s.slice(0,3)+' '+s.slice(3)});
+    requestAnimationFrame(tick)}
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(tick);
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

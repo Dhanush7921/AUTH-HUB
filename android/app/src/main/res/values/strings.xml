@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AUTH HUB</string>
+    <string name="channel_login_alerts">Sign-in alerts</string>
+    <string name="alert_new_signin">New sign-in to your AUTH HUB account</string>
+    <string name="alert_new_signin_body">%1$s on %2$s from %3$s. If this wasn\'t you, open AUTH HUB and sign that session out.</string>
+</resources>

@@ -1,0 +1,37 @@
+# Local / self-hosted stack. Production TLS is terminated by the platform proxy or a reverse proxy.
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: [db-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 20
+  keycloak:
+    build: .
+    image: authhub-keycloak:local
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      KC_DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
+      KC_DB_USERNAME: ${POSTGRES_USER}
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      KC_HOSTNAME: ${KC_HOSTNAME}
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_BOOTSTRAP_ADMIN_USERNAME}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD}
+      KC_LOG_LEVEL: info
+      JAVA_OPTS_KC_HEAP: "-XX:MaxRAMPercentage=70 -XX:InitialRAMPercentage=40"
+    ports: ["127.0.0.1:8080:8080", "127.0.0.1:9000:9000"]
+  mailpit:
+    image: axllent/mailpit:v1.21
+    profiles: ["dev"]
+    ports: ["127.0.0.1:8025:8025"]
+volumes:
+  db-data:
