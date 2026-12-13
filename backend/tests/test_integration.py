@@ -28,9 +28,9 @@ def http(method, url, data=None, headers=None, opener=None, form=True):
     op = opener or urllib.request.build_opener(NoRedirect)
     try:
         r = op.open(urllib.request.Request(url, data=body, headers=headers, method=method))
-        return r.status, dict(r.headers), r.read().decode()
+        return r.status, r.headers, r.read().decode()
     except urllib.error.HTTPError as e:
-        return e.code, dict(e.headers), e.read().decode()
+        return e.code, e.headers, e.read().decode()
 
 
 def admin_token():
