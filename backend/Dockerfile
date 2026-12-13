@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM maven:3.9-eclipse-temurin-21 AS ext
+FROM maven:3.10.0-eclipse-temurin-27 AS ext
 WORKDIR /src
 COPY email-otp/pom.xml .
 RUN mvn -q -B dependency:go-offline
