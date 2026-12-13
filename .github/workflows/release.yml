@@ -5,6 +5,8 @@ permissions: { contents: write }
 
 jobs:
   apk:
+    # Opt-in: set repository variable AUTHHUB_RELEASE_CI=true after adding the signing secrets.
+    if: vars.AUTHHUB_RELEASE_CI == 'true'
     runs-on: ubuntu-latest
     environment: release
     defaults: { run: { working-directory: android } }
