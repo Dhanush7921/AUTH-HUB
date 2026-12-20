@@ -50,7 +50,7 @@ jobs:
           set -a; . ./.env; set +a
           KC_URL=http://localhost:8080 KC_ADMIN=$KC_BOOTSTRAP_ADMIN_USERNAME KC_ADMIN_PASSWORD=$KC_BOOTSTRAP_ADMIN_PASSWORD \
           MAILPIT_URL=http://127.0.0.1:8025 MAILPIT_SMTP_HOST=mailpit python3 tests/test_integration.py
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - name: Sample SPA browser E2E
         run: |
