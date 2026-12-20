@@ -6,7 +6,7 @@ RUN mvn -q -B dependency:go-offline
 COPY email-otp/src ./src
 RUN mvn -q -B package
 
-FROM quay.io/keycloak/keycloak:26.8.2 AS builder
+FROM quay.io/keycloak/keycloak:26.8.3 AS builder
 ENV KC_DB=postgres \
     KC_HEALTH_ENABLED=true \
     KC_METRICS_ENABLED=true \
@@ -15,7 +15,7 @@ ENV KC_DB=postgres \
 COPY --from=ext /src/target/authhub-email-otp-1.0.0.jar /opt/keycloak/providers/
 RUN /opt/keycloak/bin/kc.sh build
 
-FROM quay.io/keycloak/keycloak:26.8.2
+FROM quay.io/keycloak/keycloak:26.8.3
 COPY --from=builder /opt/keycloak/ /opt/keycloak/
 COPY realm/authhub-realm.json /opt/keycloak/data/import/authhub-realm.json
 USER 1000
